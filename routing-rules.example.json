@@ -1,0 +1,19 @@
+{
+  "pipeline": "cross-agent-x-command-deck",
+  "account": "@8x8x8_x",
+  "voice_trigger": {
+    "mode": "async_high_level_intent",
+    "target_channel": "#voice-trigger",
+    "target_latency_ms": 180
+  },
+  "roles": {
+    "scout": "Grok Scout (X native 1M+ outliers)",
+    "architect": "Gemini Architect (GitHub scouting, zero-link hooks, JSON shots)",
+    "studio": "Media Studio (FFmpeg cuts & voiceover on Valve B)",
+    "guardrail": "Ops Guardrail (spacing >= 2h, 0 main-post links, Gate 2 hold)"
+  },
+  "valves": {
+    "gate_1_compute": ["Valve A: Zero-Edit Fast Track", "Valve B: Deep Remix"],
+    "gate_2_publish": "Manual Human Approval Required"
+  }
+}
