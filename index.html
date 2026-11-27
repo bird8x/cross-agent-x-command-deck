@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bird's Cross-Agent X Studio (@8x8x8_x)</title>
+<style>
+  :root {
+    --bg: #080b12;
+    --panel: #0f1522;
+    --panel-2: #141c2e;
+    --border: #1e293b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --purple: #a855f7;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    height: 54px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
+  .handle { color: var(--cyan); font-family: monospace; font-size: 13px; }
+  .badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14);
+    color: var(--amber);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    font-weight: 600;
+  }
+  .voice-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel-2);
+    border: 1px solid #26354f;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .voice-bar:hover { border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.25); }
+  .eq { display: flex; align-items: center; gap: 2px; height: 14px; }
+  .eq span {
+    width: 3px;
+    background: var(--cyan);
+    border-radius: 2px;
+    animation: eqPulse 1s infinite ease-in-out;
+  }
+  .eq span:nth-child(1) { height: 6px; animation-delay: 0s; }
+  .eq span:nth-child(2) { height: 14px; animation-delay: 0.15s; }
+  .eq span:nth-child(3) { height: 9px; animation-delay: 0.3s; }
+  .eq span:nth-child(4) { height: 12px; animation-delay: 0.45s; }
+  @keyframes eqPulse {
+    0%, 100% { transform: scaleY(0.5); }
+    50% { transform: scaleY(1.15); }
+  }
+  .telemetry { display: flex; gap: 8px; font-size: 11px; font-family: monospace; }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: #94a3b8;
+  }
+  .pill strong { color: var(--emerald); }
+  .main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 370px;
+    overflow: hidden;
+  }
+  .deck-wrap {
+    position: relative;
+    background: radial-gradient(circle at 45% 45%, #11192c 0%, #070a10 100%);
+    overflow: hidden;
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+  .stage-banner {
+    position: absolute;
+    top: 16px;
+    left: 18px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #26354f;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e2e8f0;
+    backdrop-filter: blur(6px);
+  }
+  .deck-controls {
+    position: absolute;
+    bottom: 16px;
+    left: 18px;
+    display: flex;
+    gap: 8px;
+  }
+  .btn-sm {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .btn-sm:hover { border-color: var(--cyan); color: var(--cyan); }
+  aside {
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px;
+  }
+  .card-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #94a3b8;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .voice-box {
+    background: #0a0f1a;
+    border: 1px dashed #2b3c59;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    line-height: 1.45;
+  }
+  .agent-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+    font-size: 12px;
+  }
+  .agent-row:last-child { border-bottom: none; }
+  .agent-info { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .status-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--cyan);
+    font-family: monospace;
+  }
+  .bus-log {
+    font-family: monospace;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 135px;
+    overflow-y: auto;
+  }
+  .log-item {
+    background: #0a0f1a;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border-left: 2px solid var(--cyan);
+    color: #cbd5e1;
+    line-height: 1.35;
+  }
+  .valve-box {
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.05);
+  }
+  .draft-preview {
+    font-size: 11px;
+    color: #cbd5e1;
+    background: #090d16;
+    padding: 8px;
+    border-radius: 6px;
+    margin: 6px 0 8px;
+    line-height: 1.4;
+  }
+  .approve-btn {
+    width: 100%;
+    background: var(--emerald);
+    color: #04130d;
+    border: none;
+    padding: 9px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .approve-btn:hover { opacity: 0.9; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Bird's Cross-Agent X Studio</h1>
+    <span class="handle">@8x8x8_x</span>
+    <span class="badge">LIVE SIMULATION</span>
+  </div>
+  <div class="voice-bar" id="topVoiceBtn" title="Trigger Live Voice Intent">
+    <span>🎙️ Live Voice Command</span>
+    <div class="eq"><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="telemetry">
+    <div class="pill">Voice Latency: <strong>180ms</strong></div>
+    <div class="pill">Main Links: <strong>0</strong></div>
+    <div class="pill">Post Gap: <strong>3h 15m (Safe)</strong></div>
+  </div>
+</header>
+
+<div class="main">
+  <div class="deck-wrap">
+    <div class="stage-banner" id="stageText">STAGE 1/4 • Voice Intent Trigger & Dual-Source Scouting</div>
+    <canvas id="deckCanvas"></canvas>
+    <div class="deck-controls">
+      <button class="btn-sm" id="togglePauseBtn">⏸ Pause at Gate</button>
+      <button class="btn-sm" id="triggerVoiceBtn">🎙️ Trigger Voice Intent</button>
+    </div>
+  </div>
+
+  <aside>
+    <div class="card">
+      <div class="card-title"><span>Voice Command Console</span><span style="color:#10b981;">ASYNC • 180MS</span></div>
+      <div class="voice-box" id="voiceTranscript">"Flip Valve B Deep Remix: render 16:9 5s demo & queue 23:00 JST"</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Cross-Agent Team (4)</span><span>DISCORD MESH</span></div>
+      <div class="agent-row">
+        <div class="agent-info"><span class="dot" style="background:#38bdf8;"></span><span>Gemini Architect</span></div>
+        <span class="status-tag" id="st-architect">Thinking</span>
+      </div>
+      <div class="agent-row">
+        <div class="agent-info"><span class="dot" style="background:#10b981;"></span><span>Grok Scout</span></div>
+        <span class="status-tag" id="st-scout">Browsing X</span>
+      </div>
+      <div class="agent-row">
+        <div class="agent-info"><span class="dot" style="background:#a855f7;"></span><span>Media Studio</span></div>
+        <span class="status-tag" id="st-studio">Standby</span>
+      </div>
+      <div class="agent-row">
+        <div class="agent-info"><span class="dot" style="background:#f59e0b;"></span><span>Ops Guardrail</span></div>
+        <span class="status-tag" id="st-ops">Checking</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Discord Multi-Agent Bus</span><span>LIVE FEED</span></div>
+      <div class="bus-log" id="busLog">
+        <div class="log-item"><strong>#voice-trigger:</strong> Intent parsed -> #architect-desk (180ms)</div>
+        <div class="log-item"><strong>#scout-alpha:</strong> Flagged 1M+ X thread outlier [Remix Recommended]</div>
+        <div class="log-item"><strong>#ops-guardrail:</strong> Spacing >=2h verified • 0 external links</div>
+      </div>
+    </div>
+
+    <div class="card valve-box">
+      <div class="card-title"><span style="color:#10b981;">Manual Approval Valve</span><span style="color:#10b981;">GATE 2 READY</span></div>
+      <div class="draft-preview">
+        <strong>@8x8x8_x • Staged Draft (16:9 5s Clip • 0 Links)</strong><br>
+        "Most builders wire up single-brand agents talking to themselves. I connected cross-brand grokbot and Gemini with real-time voice commands and dual human approval valves."
+      </div>
+      <button class="approve-btn" id="approveBtn">✓ Approve & Ship to X</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const canvas = document.getElementById('deckCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, paused = false, tick = 0, pulseRadius = 0;
+
+function resize() {
+  W = canvas.width = canvas.parentElement.clientWidth;
+  H = canvas.height = canvas.parentElement.clientHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const agents = [
+  { name: 'Gemini Architect', color: '#38bdf8', home: [-110, -75], gate: [-45, -35], label: 'Drafting Hook + JSON' },
+  { name: 'Grok Scout', color: '#10b981', home: [115, -60], gate: [45, -30], label: 'Hunting 1M+ Outliers' },
+  { name: 'Media Studio', color: '#a855f7', home: [-120, 65], gate: [-45, 30], label: '16:9 5s Clip Ready' },
+  { name: 'Ops Guardrail', color: '#f59e0b', home: [105, 75], gate: [40, 35], label: '0 Links • Armed' }
+];
+
+function iso(x, y) {
+  return {
+    sx: W * 0.48 + (x - y) * 1.15,
+    sy: H * 0.50 + (x + y) * 0.62
+  };
+}
+
+function drawRoom(cx, cy, rw, rh, stroke, title) {
+  const p1 = iso(cx - rw, cy - rh);
+  const p2 = iso(cx + rw, cy - rh);
+  const p3 = iso(cx + rw, cy + rh);
+  const p4 = iso(cx - rw, cy + rh);
+  ctx.beginPath();
+  ctx.moveTo(p1.sx, p1.sy);
+  ctx.lineTo(p2.sx, p2.sy);
+  ctx.lineTo(p3.sx, p3.sy);
+  ctx.lineTo(p4.sx, p4.sy);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+  ctx.fill();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  const lp = iso(cx - rw + 14, cy - rh + 22);
+  ctx.fillStyle = stroke;
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText(title, lp.sx, lp.sy);
+}
+
+function triggerVoice() {
+  pulseRadius = 12;
+  const phrases = [
+    '"Flip Valve B Deep Remix: render 16:9 5s demo & queue 23:00 JST"',
+    '"Scout 1M+ AI agent threads & route zero-link hook to Gate 2"',
+    '"Verify >=2h spacing and hold draft at Manual Approval Valve"'
+  ];
+  document.getElementById('voiceTranscript').textContent = phrases[Math.floor(Math.random() * phrases.length)];
+}
+
+document.getElementById('topVoiceBtn').onclick = triggerVoice;
+document.getElementById('triggerVoiceBtn').onclick = triggerVoice;
+document.getElementById('togglePauseBtn').onclick = () => {
+  paused = !paused;
+  document.getElementById('togglePauseBtn').textContent = paused ? '▶ Resume Deck' : '⏸ Pause at Gate';
+};
+document.getElementById('approveBtn').onclick = () => {
+  const btn = document.getElementById('approveBtn');
+  btn.textContent = '✓ Shipped to @8x8x8_x (First-Reply Link Queued)';
+  btn.style.background = '#38bdf8';
+  setTimeout(() => {
+    btn.textContent = '✓ Approve & Ship to X';
+    btn.style.background = '#10b981';
+  }, 3000);
+};
+
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+  if (!paused) tick += 0.015;
+
+  drawRoom(-115, -75, 75, 58, '#38bdf8', 'GEMINI ARCHITECT');
+  drawRoom(115, -70, 75, 58, '#10b981', 'GROK SCOUT');
+  drawRoom(-115, 75, 75, 58, '#a855f7', 'MEDIA STUDIO');
+  drawRoom(115, 75, 75, 58, '#f59e0b', 'OPS GUARDRAIL');
+
+  const center = iso(0, 0);
+  ctx.beginPath();
+  ctx.ellipse(center.sx, center.sy, 58, 32, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
+  ctx.fill();
+  ctx.strokeStyle = '#f43f5e';
+  ctx.stroke();
+  ctx.fillStyle = '#fda4af';
+  ctx.font = 'bold 10px monospace';
+  ctx.fillText('HUMAN GATE 2', center.sx - 36, center.sy + 4);
+
+  if (pulseRadius > 0 && pulseRadius < 260) {
+    ctx.beginPath();
+    ctx.ellipse(center.sx, center.sy, pulseRadius * 1.4, pulseRadius * 0.78, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(56, 189, 248, ${1 - pulseRadius / 260})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    pulseRadius += 4;
+  }
+
+  const phase = (Math.sin(tick) + 1) / 2;
+  const atGate = phase > 0.62;
+  document.getElementById('stageText').textContent = atGate
+    ? 'STAGE 4/4 • Final Manual Approval Valve (Gate 2 Ready)'
+    : 'STAGE 1/4 • Voice Intent Trigger & Dual-Source Scouting';
+
+  agents.forEach((a) => {
+    const tx = a.home[0] + (a.gate[0] - a.home[0]) * phase;
+    const ty = a.home[1] + (a.gate[1] - a.home[1]) * phase;
+    const p = iso(tx, ty);
+
+    ctx.beginPath();
+    ctx.moveTo(p.sx, p.sy);
+    ctx.lineTo(center.sx, center.sy);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.stroke();
+
+    ctx.fillStyle = a.color;
+    ctx.fillRect(p.sx - 9, p.sy - 22, 18, 22);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(p.sx - 7, p.sy - 32, 14, 10);
+
+    const tag = atGate ? 'Ready at Gate 2' : a.label;
+    ctx.font = '10px sans-serif';
+    const tw = ctx.measureText(tag).width + 12;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    ctx.fillRect(p.sx - tw / 2, p.sy - 52, tw, 16);
+    ctx.strokeStyle = a.color;
+    ctx.strokeRect(p.sx - tw / 2, p.sy - 52, tw, 16);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillText(tag, p.sx - tw / 2 + 6, p.sy - 41);
+  });
+
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
